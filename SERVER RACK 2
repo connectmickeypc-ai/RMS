@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Rack Management System</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #1a1a2e;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            background: linear-gradient(135deg, var(--primary) 0%, #0f3460 100%);
+            border: 1px solid #4a5568;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--light);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .developer-info {
+            font-size: 1rem;
+            color: var(--secondary);
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .security-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .lock-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .lock-btn:hover {
+            background: #2980b9;
+        }
+        
+        .rack-container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .rack {
+            width: 320px;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(to bottom, #2d3748, #1a202c);
+            border: 1px solid #4a5568;
+        }
+        
+        .rack-header {
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #2d3748;
+            border-bottom: 2px solid var(--secondary);
+        }
+        
+        .rack-header h2 {
+            color: var(--light);
+            padding: 5px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        
+        .rack-header h2:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .add-device-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .add-device-btn:hover {
+            background: #27ae60;
+        }
+        
+        .device-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .device-unit {
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #2d3748, #4a5568);
+            border: 1px solid #4a5568;
+        }
+        
+        .device-unit:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            border-color: var(--secondary);
+        }
+        
+        .device-unit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background-color: var(--secondary);
+        }
+        
+        .device-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--light);
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 4px;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .device-title:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .device-tag {
+            background: var(--warning);
+            color: var(--dark);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        
+        .device-details {
+            font-size: 0.9rem;
+            color: var(--gray);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .device-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .edit-btn, .delete-btn, .move-up-btn, .move-down-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        
+        .edit-btn {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background: #2980b9;
+        }
+        
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+        
+        .move-up-btn, .move-down-btn {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .move-up-btn:hover, .move-down-btn:hover {
+            background: #e67e22;
+        }
+        
+        .ports-container {
+            flex: 1;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+            background: linear-gradient(to bottom, #2d3748, #1a202c);
+            border: 1px solid #4a5568;
+        }
+        
+        .ports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #4a5568;
+        }
+        
+        .ports-header h2 {
+            color: var(--light);
+        }
+        
+        .close-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .close-btn:hover {
+            background: #c0392b;
+        }
+        
+        .port-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .port {
+            border-radius: 5px;
+            padding: 10px 5px;
+            text-align: center;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            border: 1px solid #4a5568;
+            cursor: pointer;
+            background: linear-gradient(135deg, #2d3748, #4a5568);
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .port:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #4a5568, #2d3748);
+        }
+        
+        /* FIXED: Only connected ports are green */
+        .port.connected {
+            background: linear-gradient(135deg, var(--success), #27ae60);
+            border-color: var(--success);
+        }
+        
+        /* Disconnected ports keep normal colors */
+        .port.disconnected {
+            background: linear-gradient(135deg, #2d3748, #4a5568);
+            border-color: #4a5568;
+        }
+        
+        .port.pending {
+            background: linear-gradient(135deg, var(--warning), #e67e22);
+        }
+        
+        .port.sfp {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        }
+        
+        .port-details {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+            background-color: #2d3748;
+        }
+        
+        .port-details h3 {
+            margin-bottom: 10px;
+            color: var(--light);
+        }
+        
+        .port-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #4a5568;
+        }
+        
+        .info-label {
+            color: var(--gray);
+        }
+        
+        .info-value {
+            font-weight: bold;
+        }
+        
+        .edit-port-btn {
+            margin-top: 15px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            width: 100%;
+        }
+        
+        .edit-port-btn:hover {
+            background: #2980b9;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            border-radius: 10px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(to bottom, #2d3748, #1a202c);
+            border: 1px solid #4a5568;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #4a5568;
+        }
+        
+        .modal-header h2 {
+            color: var(--light);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--gray);
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #4a5568;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            transition: all 0.3s;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .save-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .save-btn:hover {
+            background: #27ae60;
+        }
+        
+        .cancel-btn {
+            background: var(--gray);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .cancel-btn:hover {
+            background: #7f8c8d;
+        }
+        
+        .device-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            vertical-align: middle;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        
+        .fdms-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234cc9f0"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 9h-2V5h2v6zm0 4h-2v-2h2v2z"/></svg>');
+        }
+        
+        .switch-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%233498db"><path d="M13 18h-2v-2h2v2zm2-4H9v6h6v-6zm4-4.7V4H7v12h10v-2.7l4 4V4.7l-4 4z"/></svg>');
+        }
+        
+        .router-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23e74c3c"><path d="M20.2 5.9l.8-.8C19.6 3.7 17.8 3 16 3s-3.6.7-5 2.1l.8.8C13 4.8 14.5 4.2 16 4.2s3 .6 4.2 1.7zm-.9.8c-.9-.9-2.1-1.4-3.3-1.4s-2.4.5-3.3 1.4l.8.8c.7-.7 1.6-1 2.5-1s1.8.3 2.5 1l.8-.8zM19 13h-2V9h-2v4H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zM8 18H6v-2h2v2zm3.5 0h-2v-2h2v2zm3.5 0h-2v-2h2v2z"/></svg>');
+        }
+        
+        .server-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%232ecc71"><path d="M20 6H4c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM6 10h2v2H6v-2zm6 6H8v-2h4v2zm0 2v2H8v-2h4zm2 2h-2v-2h2v2zm0-4h-2v-2h2v2zm4 4h-4v-2h4v2zm0-4h-4v-2h4v2z"/></svg>');
+        }
+        
+        .phone-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%239b59b6"><path d="M20 15.5c-1.2 0-2.5-.2-3.6-.6h-.3c-.3 0-.5.1-.7.3l-2.2 2.2c-2.8-1.5-5.2-3.8-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.3-1.1-.5-2.4-.5-3.6 0-.5-.5-1-1-1H4c-.5 0-1 .5-1 1 0 9.4 7.6 17 17 17 .5 0 1-.5 1-1v-3.5c0-.5-.5-1-1-1zM12 3v10l3-3h6V3h-9z"/></svg>');
+        }
+        
+        .gateway-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23e67e22"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>');
+        }
+        
+        .ap-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%233498db"><path d="M12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm7-7H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1.75 9c0 .23-.02.46-.05.68l1.48 1.48c.02-.17.05-.34.05-.52 0-1.66-1.34-3-3-3-.18 0-.35.03-.52.05l1.48 1.48c.22-.03.45-.05.68-.05zm-3.93-3.93l-1.06 1.06c.58.58.91 1.35.91 2.17 0 .82-.33 1.59-.91 2.17l1.06 1.06c.87-.87 1.36-2.03 1.36-3.23s-.49-2.36-1.36-3.23zm-2.82-2.82l-1.06 1.06c1.18 1.18 1.84 2.75 1.84 4.42 0 1.67-.66 3.24-1.84 4.42l1.06 1.06c1.39-1.39 2.17-3.24 2.17-5.19 0-1.95-.78-3.8-2.17-5.19zM8.43 8.43L7.37 7.37C5.46 9.28 4.5 11.88 4.5 14.5c0 2.62.96 5.22 2.87 7.13l1.06-1.06C6.66 18.8 6 16.67 6 14.5s.66-4.3 1.94-5.94l-.51-.13z"/></svg>');
+        }
+        
+        .modem-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%231abc9c"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1 16H9V8h2v10zm4 0h-2V8h2v10z"/></svg>');
+        }
+        
+        .computer-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2395a5a6"><path d="M20 18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>');
+        }
+        
+        .rack-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23f39c12"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zm0 2v12h16V6H4zm8 10h4v2h-4v-2z"/></svg>');
+        }
+        
+        /* Locked mode styles - buttons disabled but text remains clear */
+        .locked .edit-btn,
+        .locked .delete-btn,
+        .locked .add-device-btn,
+        .locked .move-up-btn,
+        .locked .move-down-btn,
+        .locked .edit-port-btn {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        
+        .admin-notice {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        
+        /* Mobile desktop mode enforcement */
+        @media (max-width: 768px) {
+            body {
+                min-width: 1024px;
+                overflow-x: auto;
+            }
+            
+            .container {
+                min-width: 1000px;
+            }
+            
+            .rack-container {
+                flex-direction: row;
+            }
+            
+            .rack, .ports-container {
+                width: auto;
+            }
+            
+            .port-grid {
+                grid-template-columns: repeat(12, 1fr);
+            }
+        }
+
+        /* Make rack name editable */
+        .rack-name-editable {
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .rack-name-editable:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="locked">
+    <div class="container">
+        <header>
+            <h1 id="networkName" class="network-name">Network Rack Management System</h1>
+            <p class="developer-info">Developed by Howrah Auto (adityasharmatcm@gmail.com)</p>
+            <p class="subtitle">Click on any device to view port distribution. System is in view-only mode by default.</p>
+            
+            <div class="security-controls">
+                <button class="lock-btn" id="lockBtn" onclick="toggleEditLock()">Unlock System</button>
+            </div>
+        </header>
+        
+        <div class="rack-container">
+            <div class="rack">
+                <div class="rack-header">
+                    <h2 id="rackName" class="rack-name-editable" onclick="makeRackNameEditable(this)" onblur="updateRackName(this.textContent)">Network Rack #1</h2>
+                    <button class="add-device-btn" id="addDeviceBtn">+ Add Device</button>
+                </div>
+                <div class="device-list" id="deviceList">
+                    <!-- Devices will be dynamically generated here -->
+                </div>
+            </div>
+            
+            <div class="ports-container" id="portsContainer">
+                <div class="ports-header">
+                    <h2 id="portsTitle">Device Port Distribution</h2>
+                    <button class="close-btn" onclick="hidePorts()">Close</button>
+                </div>
+                <div class="port-grid" id="portGrid">
+                    <!-- Ports will be dynamically generated here -->
+                </div>
+                <div class="port-details">
+                    <h3>Port Information</h3>
+                    <div class="port-info">
+                        <div class="info-item">
+                            <span class="info-label">Port ID:</span>
+                            <span class="info-value" id="portId">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Status:</span>
+                            <span class="info-value" id="portStatus">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Connected To:</span>
+                            <span class="info-value" id="portConnected">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Signal Loss:</span>
+                            <span class="info-value" id="portLoss">-</span>
+                        </div>
+                    </div>
+                    <button class="edit-port-btn" id="editPortBtn" onclick="showEditPortModal()">Edit Port Details</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Device Modal -->
+    <div class="modal" id="addDeviceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Device</h2>
+                <button class="close-modal" onclick="closeAddDeviceModal()">&times;</button>
+            </div>
+            <form id="addDeviceForm">
+                <div class="form-group">
+                    <label for="deviceName">Device Name</label>
+                    <input type="text" id="deviceName" placeholder="e.g., Core Switch" required>
+                </div>
+                <div class="form-group">
+                    <label for="deviceType">Device Type</label>
+                    <select id="deviceType" required onchange="updatePortOptions()">
+                        <option value="">Select Type</option>
+                        <option value="FDMS">Fiber Distribution Module (FDMS)</option>
+                        <option value="Switch">Network Switch</option>
+                        <option value="Router">Router</option>
+                        <option value="Server">Server</option>
+                        <option value="IP Telephone">IP Telephone</option>
+                        <option value="FXS Gateway">FXS Gateway</option>
+                        <option value="PRI Gateway">PRI Gateway</option>
+                        <option value="Lan Extender">Lan Extender</option>
+                        <option value="AP">Access Point (AP)</option>
+                        <option value="Wifi Router">Wifi Router</option>
+                        <option value="Modem">Modem</option>
+                        <option value="E1 Connector">E1 Connector</option>
+                        <option value="Computer">Computer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="portCount">Number of Ports</label>
+                    <input type="number" id="portCount" min="1" max="999" value="24" required placeholder="Enter number of ports">
+                </div>
+                <div class="form-group" id="sfpPortGroup" style="display: none;">
+                    <label for="sfpPortCount">Number of SFP Ports</label>
+                    <input type="number" id="sfpPortCount" min="0" max="999" value="0" placeholder="Enter number of SFP ports">
+                </div>
+                <div class="form-group">
+                    <label for="deviceStatus">Status</label>
+                    <select id="deviceStatus" required>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="maintenance">Maintenance</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="deviceNotes">Notes</label>
+                    <textarea id="deviceNotes" rows="3" placeholder="Additional information about the device"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeAddDeviceModal()">Cancel</button>
+                    <button type="submit" class="save-btn">Add Device</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Port Modal -->
+    <div class="modal" id="editPortModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Port Details</h2>
+                <button class="close-modal" onclick="closeEditPortModal()">&times;</button>
+            </div>
+            <form id="editPortForm">
+                <div class="form-group">
+                    <label for="editPortId">Port ID</label>
+                    <input type="text" id="editPortId">
+                </div>
+                <div class="form-group">
+                    <label for="editPortStatus">Status</label>
+                    <select id="editPortStatus" required>
+                        <option value="connected">Connected</option>
+                        <option value="disconnected">Disconnected</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editPortConnected">Connected To</label>
+                    <input type="text" id="editPortConnected" placeholder="e.g., Switch 1, Router A, etc.">
+                </div>
+                <div class="form-group">
+                    <label for="editPortLoss">Signal Loss (dB)</label>
+                    <input type="text" id="editPortLoss" placeholder="e.g., 1.25 dB">
+                </div>
+                <div class="form-group">
+                    <label for="editPortNotes">Port Notes</label>
+                    <textarea id="editPortNotes" rows="3" placeholder="Additional information about this port"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeEditPortModal()">Cancel</button>
+                    <button type="submit" class="save-btn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PIN Entry Modal -->
+    <div class="modal" id="pinModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Enter Admin PIN to Unlock</h2>
+                <button class="close-modal" onclick="closePinModal()">&times;</button>
+            </div>
+            <form id="pinForm">
+                <div class="form-group">
+                    <label for="pinInput">Security PIN</label>
+                    <input type="password" id="pinInput" placeholder="Enter Admin PIN" required maxlength="10">
+                </div>
+                <div id="pinError" style="color: var(--danger); margin-bottom: 15px; display: none;">
+                    Invalid PIN. Please try again.
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closePinModal()">Cancel</button>
+                    <button type="submit" class="save-btn">Unlock System</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Security configuration
+        const SECURITY_PIN = "pbx2025";
+        let editLockEnabled = true; // Start in locked mode by default
+        
+        // Load data from localStorage or initialize with default data
+        let networkData = JSON.parse(localStorage.getItem('networkData')) || {
+            networkName: "Network Rack Management System",
+            rackName: "Network Rack #1",
+            deviceOrder: ["device1", "device2", "device3", "device4"],
+            devices: {
+                device1: {
+                    id: "device1",
+                    name: "48F FDMS (Compact Size)",
+                    type: "FDMS",
+                    portCount: 48,
+                    sfpPortCount: 0,
+                    status: "active",
+                    notes: "Main fiber distribution module",
+                    ports: Array.from({length: 48}, (_, i) => ({
+                        id: `FDMS1-P${i+1}`,
+                        status: Math.random() > 0.3 ? 'connected' : 'disconnected',
+                        connectedTo: Math.random() > 0.5 ? `Switch ${Math.floor(Math.random() * 4) + 1}` : 'Not connected',
+                        loss: (Math.random() * 2).toFixed(2) + ' dB',
+                        notes: ''
+                    }))
+                },
+                device2: {
+                    id: "device2",
+                    name: "Core Switch",
+                    type: "Switch",
+                    portCount: 48,
+                    sfpPortCount: 4,
+                    status: "active",
+                    notes: "Main network switch with 4 SFP ports",
+                    ports: Array.from({length: 52}, (_, i) => ({
+                        id: i < 48 ? `SW1-P${i+1}` : `SW1-SFP${i-47}`,
+                        status: Math.random() > 0.3 ? 'connected' : 'disconnected',
+                        connectedTo: Math.random() > 0.5 ? `Server ${Math.floor(Math.random() * 8) + 1}` : 'Not connected',
+                        loss: i < 48 ? (Math.random() * 2).toFixed(2) + ' dB' : 'N/A',
+                        notes: i >= 48 ? 'SFP Port' : ''
+                    }))
+                },
+                device3: {
+                    id: "device3",
+                    name: "Edge Router",
+                    type: "Router",
+                    portCount: 8,
+                    sfpPortCount: 2,
+                    status: "active",
+                    notes: "Edge router with 2 SFP ports",
+                    ports: Array.from({length: 10}, (_, i) => ({
+                        id: i < 8 ? `R1-P${i+1}` : `R1-SFP${i-7}`,
+                        status: Math.random() > 0.3 ? 'connected' : 'disconnected',
+                        connectedTo: Math.random() > 0.5 ? `WAN ${Math.floor(Math.random() * 2) + 1}` : 'Not connected',
+                        loss: i < 8 ? (Math.random() * 2).toFixed(2) + ' dB' : 'N/A',
+                        notes: i >= 8 ? 'SFP Port' : ''
+                    }))
+                },
+                device4: {
+                    id: "device4",
+                    name: "Application Server",
+                    type: "Server",
+                    portCount: 4,
+                    sfpPortCount: 0,
+                    status: "active",
+                    notes: "Main application server",
+                    ports: Array.from({length: 4}, (_, i) => ({
+                        id: `SRV1-P${i+1}`,
+                        status: Math.random() > 0.3 ? 'connected' : 'disconnected',
+                        connectedTo: Math.random() > 0.5 ? `Switch ${Math.floor(Math.random() * 2) + 1}` : 'Not connected',
+                        loss: (Math.random() * 2).toFixed(2) + ' dB',
+                        notes: ''
+                    }))
+                }
+            }
+        };
+
+        // Track currently selected device and port
+        let currentDeviceId = null;
+        let currentPortId = null;
+        let originalPortId = null; // Track original port ID for editing
+
+        // Initialize the application
+        function init() {
+            // Load network and rack names
+            document.getElementById('networkName').textContent = networkData.networkName;
+            document.getElementById('rackName').textContent = networkData.rackName;
+            
+            // Apply initial lock state (locked by default)
+            updateLockState();
+            
+            renderDeviceList();
+            if (Object.keys(networkData.devices).length > 0) {
+                showPorts(networkData.deviceOrder[0]);
+            }
+            
+            // Add event listeners for editable elements
+            document.getElementById('networkName').addEventListener('blur', saveData);
+            
+            // Add PIN form handler
+            document.getElementById('pinForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const pinInput = document.getElementById('pinInput').value;
+                if (pinInput === SECURITY_PIN) {
+                    editLockEnabled = false;
+                    updateLockState();
+                    closePinModal();
+                } else {
+                    document.getElementById('pinError').style.display = 'block';
+                }
+            });
+
+            // Add event listener for Add Device button
+            document.getElementById('addDeviceBtn').addEventListener('click', showAddDeviceModal);
+        }
+
+        // Toggle edit lock
+        function toggleEditLock() {
+            if (editLockEnabled) {
+                // Show PIN modal to unlock
+                showPinModal();
+            } else {
+                // Lock immediately
+                editLockEnabled = true;
+                updateLockState();
+            }
+        }
+
+        // Show PIN modal
+        function showPinModal() {
+            document.getElementById('pinInput').value = '';
+            document.getElementById('pinError').style.display = 'none';
+            document.getElementById('pinModal').style.display = 'flex';
+        }
+
+        // Close PIN modal
+        function closePinModal() {
+            document.getElementById('pinModal').style.display = 'none';
+        }
+
+        // Update lock state UI
+        function updateLockState() {
+            const lockBtn = document.getElementById('lockBtn');
+            const body = document.body;
+            
+            if (editLockEnabled) {
+                // LOCKED MODE
+                lockBtn.textContent = 'Unlock System';
+                body.classList.add('locked');
+            } else {
+                // UNLOCKED MODE
+                lockBtn.textContent = 'Lock System';
+                body.classList.remove('locked');
+            }
+            
+            // Update device list to reflect lock state
+            renderDeviceList();
+            
+            // Update port details button state
+            updatePortDetails(
+                document.getElementById('portId').textContent,
+                document.getElementById('portStatus').textContent,
+                document.getElementById('portConnected').textContent,
+                document.getElementById('portLoss').textContent,
+                ''
+            );
+        }
+
+        // Make rack name editable
+        function makeRackNameEditable(element) {
+            if (editLockEnabled) {
+                alert("System is locked. Please unlock to make changes.");
+                return;
+            }
+            
+            element.contentEditable = true;
+            element.focus();
+            
+            // Select all text for easier editing
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
+
+        // Update rack name
+        function updateRackName(newName) {
+            if (editLockEnabled) return;
+            
+            networkData.rackName = newName;
+            saveData();
+        }
+
+        // Render the device list in correct order with tags
+        function renderDeviceList() {
+            const deviceList = document.getElementById('deviceList');
+            deviceList.innerHTML = '';
+            
+            // Use the deviceOrder array to maintain order
+            networkData.deviceOrder.forEach((deviceId, index) => {
+                const device = networkData.devices[deviceId];
+                if (!device) return;
+                
+                const deviceElement = document.createElement('div');
+                deviceElement.className = 'device-unit';
+                deviceElement.setAttribute('data-device-id', device.id);
+                
+                const iconClass = getDeviceIconClass(device.type);
+                const deviceIndex = networkData.deviceOrder.indexOf(deviceId);
+                const isFirst = deviceIndex === 0;
+                const isLast = deviceIndex === networkData.deviceOrder.length - 1;
+                const tagNumber = index + 1; // Auto-assign tag number based on position
+                
+                deviceElement.innerHTML = `
+                    <div class="device-title">
+                        <span class="device-tag">${tagNumber}</span>
+                        <span class="device-icon ${iconClass}"></span>
+                        <span class="device-name" ${!editLockEnabled ? 'contenteditable="true" onblur="updateDeviceName(\'' + device.id + '\', this.textContent)"' : ''}>${device.name}</span>
+                    </div>
+                    <div class="device-details">
+                        <span>${device.portCount} Ports${device.sfpPortCount > 0 ? ` + ${device.sfpPortCount} SFP` : ''}</span>
+                        <span>Status: ${device.status}</span>
+                    </div>
+                    <div class="device-actions">
+                        <button class="move-up-btn" ${isFirst ? 'disabled' : ''} onclick="event.stopPropagation(); moveDeviceUp('${device.id}')">↑</button>
+                        <button class="move-down-btn" ${isLast ? 'disabled' : ''} onclick="event.stopPropagation(); moveDeviceDown('${device.id}')">↓</button>
+                        <button class="edit-btn" onclick="event.stopPropagation(); editDevice('${device.id}')">Edit</button>
+                        <button class="delete-btn" onclick="event.stopPropagation(); deleteDevice('${device.id}')">Delete</button>
+                    </div>
+                `;
+                
+                deviceElement.addEventListener('click', () => showPorts(device.id));
+                deviceList.appendChild(deviceElement);
+            });
+        }
+
+        // Move device up in the list
+        function moveDeviceUp(deviceId) {
+            if (editLockEnabled) {
+                alert("System is locked. Please unlock to rearrange devices.");
+                return;
+            }
+            
+            const index = networkData.deviceOrder.indexOf(deviceId);
+            if (index > 0) {
+                // Swap with previous device
+                [networkData.deviceOrder[index], networkData.deviceOrder[index-1]] = 
+                [networkData.deviceOrder[index-1], networkData.deviceOrder[index]];
+                
+                renderDeviceList();
+                saveData();
+                
+                // If the moved device is currently displayed, update the ports view
+                if (currentDeviceId === deviceId) {
+                    showPorts(deviceId);
+                }
+            }
+        }
+
+        // Move device down in the list
+        function moveDeviceDown(deviceId) {
+            if (editLockEnabled) {
+                alert("System is locked. Please unlock to rearrange devices.");
+                return;
+            }
+            
+            const index = networkData.deviceOrder.indexOf(deviceId);
+            if (index < networkData.deviceOrder.length - 1) {
+                // Swap with next device
+                [networkData.deviceOrder[index], networkData.deviceOrder[index+1]] = 
+                [networkData.deviceOrder[index+1], networkData.deviceOrder[index]];
+                
+                renderDeviceList();
+                saveData();
+                
+                // If the moved device is currently displayed, update the ports view
+                if (currentDeviceId === deviceId) {
+                    showPorts(deviceId);
+                }
+            }
+        }
+
+        // Get appropriate icon class for device type
+        function getDeviceIconClass(type) {
+            switch(type) {
+                case 'FDMS': return 'fdms-icon';
+                case 'Switch': return 'switch-icon';
+                case 'Router': return 'router-icon';
+                case 'Server': return 'server-icon';
+                case 'IP Telephone': return 'phone-icon';
+                case 'FXS Gateway': return 'gateway-icon';
+                case 'PRI Gateway': return 'gateway-icon';
+                case 'Lan Extender': return 'gateway-icon';
+                case 'AP': return 'ap-icon';
+                case 'Wifi Router': return 'router-icon';
+                case 'Modem': return 'modem-icon';
+                case 'E1 Connector': return 'gateway-icon';
+                case 'Computer': return 'computer-icon';
+                default: return 'rack-icon';
+            }
+        }
+
+        // Show ports for a specific device
+        function showPorts(deviceId) {
+            currentDeviceId = deviceId;
+            const portsContainer = document.getElementById('portsContainer');
+            const portsTitle = document.getElementById('portsTitle');
+            const portGrid = document.getElementById('portGrid');
+            
+            // Set the title
+            portsTitle.textContent = networkData.devices[deviceId].name;
+            
+            // Clear existing ports
+            portGrid.innerHTML = '';
+            
+            // Create port elements
+            networkData.devices[deviceId].ports.forEach(port => {
+                const portElement = document.createElement('div');
+                const isSfp = port.id.includes('SFP');
+                portElement.className = `port ${port.status} ${isSfp ? 'sfp' : ''}`;
+                
+                // FIX: Extract and display port number correctly
+                const portNumber = extractPortNumber(port.id);
+                portElement.textContent = portNumber;
+                
+                portElement.setAttribute('data-port-id', port.id);
+                portElement.setAttribute('data-port-status', port.status);
+                portElement.setAttribute('data-port-connected', port.connectedTo);
+                portElement.setAttribute('data-port-loss', port.loss);
+                portElement.setAttribute('data-port-notes', port.notes || '');
+                
+                if (isSfp) {
+                    portElement.title = 'SFP Port';
+                }
+                
+                portElement.addEventListener('click', function() {
+                    updatePortDetails(
+                        this.getAttribute('data-port-id'),
+                        this.getAttribute('data-port-status'),
+                        this.getAttribute('data-port-connected'),
+                        this.getAttribute('data-port-loss'),
+                        this.getAttribute('data-port-notes')
+                    );
+                });
+                
+                portGrid.appendChild(portElement);
+            });
+            
+            // Show the ports container
+            portsContainer.style.display = 'block';
+            
+            // Reset port details
+            updatePortDetails('-', '-', '-', '-', '');
+        }
+
+        // Extract port number from port ID
+        function extractPortNumber(portId) {
+            // Handle various port ID formats:
+            // FDMS1-P1 -> P1
+            // SW1-SFP1 -> SFP1
+            // R1-P1 -> P1
+            // Custom port IDs -> return the part after last dash or the whole ID
+            const parts = portId.split('-');
+            if (parts.length > 1) {
+                return parts[parts.length - 1];
+            }
+            return portId;
+        }
+
+        // Hide the ports container
+        function hidePorts() {
+            document.getElementById('portsContainer').style.display = 'none';
+        }
+
+        // Update port details display
+        function updatePortDetails(id, status, connected, loss, notes) {
+            currentPortId = id;
+            document.getElementById('portId').textContent = id;
+            document.getElementById('portStatus').textContent = status;
+            document.getElementById('portConnected').textContent = connected;
+            document.getElementById('portLoss').textContent = loss;
+            
+            // Enable/disable edit button based on whether a port is selected and system is unlocked
+            const editPortBtn = document.getElementById('editPortBtn');
+            editPortBtn.disabled = (id === '-') || editLockEnabled;
+        }
+
+        // Show add device modal
+        function showAddDeviceModal() {
+            if (editLockEnabled) {
+                alert("System is locked. Please unlock to add new devices.");
+                return;
+            }
+            document.getElementById('addDeviceModal').style.display = 'flex';
+        }
+
+        // Close add device modal
+        function closeAddDeviceModal() {
+            document.getElementById('addDeviceModal').style.display = 'none';
+            document.getElementById('addDeviceForm').reset();
+            document.getElementById('sfpPortGroup').style.display = 'none';
+        }
+
+        // Show edit port modal
+        function showEditPortModal() {
+            if (editLockEnabled) {
+                alert("System is locked. Please unlock to edit port details.");
+                return;
+            }
+            
+            if (!currentPortId || currentPortId === '-') return;
+            
+            const port = networkData.devices[currentDeviceId].ports.find(p => p.id === currentPortId);
+            if (!port) return;
+            
+            document.getElementById('editPortId').value = port.id;
+            document.getElementById('editPortStatus').value = port.status;
+            document.getElementById('editPortConnected').value = port.connectedTo;
+            document.getElementById('editPortLoss').value = port.loss;
+            document.getElementById('editPortNotes').value = port.notes || '';
+            
+            // Store original port ID for reference
+            originalPortId = port.id;
+            
+            document.getElementById('editPortModal').style.display = 'flex';
+        }
+
+        // Close edit port modal
+        function closeEditPortModal() {
+            document.getElementById('editPortModal').style.display = 'none';
+            originalPortId = null;
+        }
+
+        // Update port options based on device type
+        function updatePortOptions() {
+            const deviceType = document.getElementById('deviceType').value;
+            const sfpPortGroup = document.getElementById('sfpPortGroup');
+            
+            if (deviceType === 'Switch' || deviceType === 'Router') {
+                sfpPortGroup.style.display = 'block';
+            } else {
+                sfpPortGroup.style.display = 'none';
+            }
+        }
+
+        // Handle add device form submission
+        document.getElementById('addDeviceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const deviceName = document.getElementById('deviceName').value;
+            const deviceType = document.getElementById('deviceType').value;
+            const portCount = parseInt(document.getElementById('portCount').value) || 1;
+            const sfpPortCount = document.getElementById('sfpPortGroup').style.display === 'block' ? 
+                parseInt(document.getElementById('sfpPortCount').value) || 0 : 0;
+            const deviceStatus = document.getElementById('deviceStatus').value;
+            const deviceNotes = document.getElementById('deviceNotes').value;
+            
+            // Generate a unique ID for the new device
+            const newId = 'device' + (Object.keys(networkData.devices).length + 1);
+            
+            // Create device prefix based on type
+            let devicePrefix = 'DEV';
+            switch(deviceType) {
+                case 'FDMS': devicePrefix = 'FDMS'; break;
+                case 'Switch': devicePrefix = 'SW'; break;
+                case 'Router': devicePrefix = 'R'; break;
+                case 'Server': devicePrefix = 'SRV'; break;
+                case 'IP Telephone': devicePrefix = 'PH'; break;
+                case 'FXS Gateway': devicePrefix = 'FXS'; break;
+                case 'PRI Gateway': devicePrefix = 'PRI'; break;
+                case 'Lan Extender': devicePrefix = 'EXT'; break;
+                case 'AP': devicePrefix = 'AP'; break;
+                case 'Wifi Router': devicePrefix = 'WR'; break;
+                case 'Modem': devicePrefix = 'MOD'; break;
+                case 'E1 Connector': devicePrefix = 'E1'; break;
+                case 'Computer': devicePrefix = 'PC'; break;
+            }
+            
+            // Create ports array
+            const ports = Array.from({length: portCount}, (_, i) => ({
+                id: `${devicePrefix}${Object.keys(networkData.devices).length + 1}-P${i+1}`,
+                status: 'disconnected',
+                connectedTo: 'Not connected',
+                loss: '0.00 dB',
+                notes: ''
+            }));
+            
+            // Add SFP ports if applicable
+            if (sfpPortCount > 0) {
+                for (let i = 0; i < sfpPortCount; i++) {
+                    ports.push({
+                        id: `${devicePrefix}${Object.keys(networkData.devices).length + 1}-SFP${i+1}`,
+                        status: 'disconnected',
+                        connectedTo: 'Not connected',
+                        loss: 'N/A',
+                        notes: 'SFP Port'
+                    });
+                }
+            }
+            
+            // Create the new device
+            networkData.devices[newId] = {
+                id: newId,
+                name: deviceName,
+                type: deviceType,
+                portCount: portCount,
+                sfpPortCount: sfpPortCount,
+                status: deviceStatus,
+                notes: deviceNotes,
+                ports: ports
+            };
+            
+            // Add to device order
+            networkData.deviceOrder.push(newId);
+            
+            // Update the UI and save data
+            renderDeviceList();
+            closeAddDeviceModal();
+            saveData();
+            
+            // Show the new device's ports
+            showPorts(newId);
+        });
+
+        // Handle edit port form submission
+        document.getElementById('editPortForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const portId = document.getElementById('editPortId').value;
+            const portStatus = document.getElementById('editPortStatus').value;
+            const portConnected = document.getElementById('editPortConnected').value;
+            const portLoss = document.getElementById('editPortLoss').value;
+            const portNotes = document.getElementById('editPortNotes').value;
+            
+            // Find the port index using the original port ID
+            const portIndex = networkData.devices[currentDeviceId].ports.findIndex(p => p.id === originalPortId);
+            if (portIndex !== -1) {
+                networkData.devices[currentDeviceId].ports[portIndex] = {
+                    id: portId,
+                    status: portStatus,
+                    connectedTo: portConnected,
+                    loss: portLoss,
+                    notes: portNotes
+                };
+                
+                // Update current port ID if it was changed
+                if (originalPortId !== portId) {
+                    currentPortId = portId;
+                }
+            }
+            
+            // Update the UI and save data
+            showPorts(currentDeviceId);
+            updatePortDetails(portId, portStatus, portConnected, portLoss, portNotes);
+            closeEditPortModal();
+            saveData();
+        });
+
+        // Update device name
+        function updateDeviceName(deviceId, newName) {
+            if (editLockEnabled) return;
+            
+            networkData.devices[deviceId].name = newName;
+            saveData();
+            renderDeviceList();
+            
+            // Update ports title if this device is currently displayed
+            if (currentDeviceId === deviceId) {
+                document.getElementById('portsTitle').textContent = newName;
+            }
+        }
+
+        // Edit device
+        function editDevice(deviceId) {
+            if (editLockEnabled) {
+                alert("System is locked. Please unlock to edit devices.");
+                return;
+            }
+            
+            const device = networkData.devices[deviceId];
+            alert(`Edit functionality for device ${device.name} would be implemented here.\n\nDevice Details:\n- Name: ${device.name}\n- Type: ${device.type}\n- Ports: ${device.portCount}\n- SFP Ports: ${device.sfpPortCount}\n- Status: ${device.status}\n- Notes: ${device.notes}`);
+        }
+
+        // Delete device
+        function deleteDevice(deviceId) {
+            if (editLockEnabled) {
+                alert("System is locked. Please unlock to delete devices.");
+                return;
+            }
+            
+            if (confirm(`Are you sure you want to delete ${networkData.devices[deviceId].name}?`)) {
+                delete networkData.devices[deviceId];
+                // Remove from device order
+                networkData.deviceOrder = networkData.deviceOrder.filter(id => id !== deviceId);
+                
+                renderDeviceList();
+                saveData();
+                
+                // If the deleted device was currently displayed, show the first available device
+                if (currentDeviceId === deviceId) {
+                    const firstDeviceId = networkData.deviceOrder[0];
+                    if (firstDeviceId) {
+                        showPorts(firstDeviceId);
+                    } else {
+                        hidePorts();
+                    }
+                }
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            // Update network and rack names
+            networkData.networkName = document.getElementById('networkName').textContent;
+            networkData.rackName = document.getElementById('rackName').textContent;
+            
+            // Save to localStorage
+            localStorage.setItem('networkData', JSON.stringify(networkData));
+            console.log('Data saved to localStorage');
+        }
+
+        // Initialize the application when the page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
